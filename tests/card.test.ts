@@ -1,7 +1,23 @@
+import { isValidElement, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { cardObjectKey, legacySvgCardObjectKey } from "../src/card";
+import { CertificateCard } from "../src/cards/CertificateCard";
 import { tierUpComment, welcomeSparkComment } from "../src/comments";
 import type { CardModel } from "../src/types";
+
+function renderedText(node: unknown): string {
+  if (node === null || node === undefined || typeof node === "boolean") return "";
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(renderedText).join(" ");
+  if (!isValidElement<{ children?: ReactNode }>(node)) return "";
+
+  if (typeof node.type === "function") {
+    const Component = node.type as (props: { children?: ReactNode }) => ReactNode;
+    return renderedText(Component(node.props));
+  }
+
+  return renderedText(node.props.children);
+}
 
 const card: CardModel = {
   username: "alice",
@@ -31,5 +47,26 @@ describe("card display", () => {
 
     expect(tierUp).toContain("📊 Rank #12 among 100+ contributors");
     expect(welcome).toContain("🌱 Your first contribution adds energy to the project. Thanks for showing up and helping Open Design grow.");
+  });
+
+  it("labels commented issue and pull-request threads as threads", () => {
+    const text = renderedText(CertificateCard({
+      username: "alice",
+      avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+      rank: 12,
+      totalContributors: 199,
+      topPercent: 6,
+      points: 35,
+      streakWeeks: 0,
+      prsMerged: 3,
+      reviews: 4,
+      discussionsAnswered: 7,
+      issuesAccepted: 2,
+      baseImageDataUrl: "data:image/png;base64,",
+      tierNameEn: "Giotto",
+    }));
+
+    expect(text).toContain("Threads");
+    expect(text).not.toContain("Discussions");
   });
 });

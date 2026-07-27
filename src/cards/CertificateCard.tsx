@@ -182,7 +182,7 @@ export function CertificateCard(p: CertificateCardProps) {
         }}
       >
         <StatItem value={p.prsMerged} label="PRs" />
-        <StatItem value={p.discussionsAnswered} label="Discussions" />
+        <StatItem value={p.discussionsAnswered} label="Threads" />
         <StatItem value={p.issuesAccepted} label="Issues" />
       </div>
 
